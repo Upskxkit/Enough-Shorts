@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shorts Blocker settings</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { max-width: 30rem; margin: 3rem auto; padding: 0 1rem; font: 16px/1.5 system-ui, sans-serif; }
+    h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+    fieldset { border: 0; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1.25rem; }
+    label { display: grid; gap: .35rem; font-weight: 600; }
+    label.check { display: flex; align-items: center; gap: .6rem; }
+    input[type=number], textarea { font: inherit; padding: .5rem; box-sizing: border-box; }
+    input[type=number] { width: 7rem; }
+    textarea { width: 100%; min-height: 5rem; resize: vertical; }
+    button { font: inherit; padding: .6rem 1.4rem; justify-self: start; }
+    #status { font-variant-numeric: tabular-nums; font-weight: 600; }
+    dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; margin: 0; }
+    dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+  </style>
+</head>
+<body>
+  <h1>Shorts Blocker</h1>
+  <p id="status"></p>
+  <dl>
+    <dt>Watched in the active period</dt><dd id="active-period"></dd>
+    <dt>Watched in the last 7 days</dt><dd id="last-7-days"></dd>
+    <dt>Watched in the last 30 days</dt><dd id="last-30-days"></dd>
+  </dl>
+  <form id="form">
+    <fieldset id="fields">
+      <label class="check"><input type="checkbox" id="enabled"> Block YouTube Shorts</label>
+      <label>Shorts allowed before a block
+        <input type="number" id="limit" min="1" max="1000" required></label>
+      <label>Block length in minutes
+        <input type="number" id="minutes" min="1" max="1440" required></label>
+      <label>Block screen text
+        <textarea id="text" maxlength="300"></textarea></label>
+      <button>Save</button>
+    </fieldset>
+  </form>
+  <p id="message" role="status"></p>
+  <script src="logic.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

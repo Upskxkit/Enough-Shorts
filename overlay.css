@@ -1,0 +1,46 @@
+#shorts-blocker-overlay {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  box-sizing: border-box;
+  padding: 24px;
+  background: #14171c;
+  color: #f4f1ea;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+#shorts-blocker-overlay .sb-text {
+  margin: 0;
+  max-width: 22em;
+  font-size: clamp(24px, 4vw, 44px);
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+#shorts-blocker-overlay .sb-time {
+  margin: 0;
+  color: #ffc24b;
+  font-size: clamp(40px, 8vw, 80px);
+  font-variant-numeric: tabular-nums;
+}
+#shorts-blocker-overlay .sb-total {
+  margin: 0;
+  font-size: 18px;
+}
+#shorts-blocker-overlay .sb-leave {
+  padding: 12px 22px;
+  border: 1px solid #6b727d;
+  border-radius: 8px;
+  color: inherit;
+  font-size: 16px;
+  text-decoration: none;
+}
+#shorts-blocker-overlay .sb-leave:hover { background: #252a32; }
+#shorts-blocker-overlay .sb-leave:focus-visible { outline: 3px solid #ffc24b; outline-offset: 3px; }
