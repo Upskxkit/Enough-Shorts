@@ -6,8 +6,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-sizing: border-box;
   padding: 24px;
   background: #14171c;
@@ -15,6 +17,15 @@
   font-family: system-ui, sans-serif;
   text-align: center;
 }
+/* Only the video is covered: sizes follow the card (cqi), not the window. */
+#shorts-blocker-overlay.sb-video {
+  position: absolute;
+  container-type: size;
+  gap: 18px;
+  padding: 20px;
+  border-radius: 12px;
+}
+#shorts-blocker-overlay > * { flex-shrink: 0; }
 #shorts-blocker-overlay .sb-text {
   margin: 0;
   max-width: 22em;
@@ -42,5 +53,29 @@
   font-size: 16px;
   text-decoration: none;
 }
+#shorts-blocker-overlay [hidden] { display: none !important; }
+#shorts-blocker-overlay .sb-unlock { display: grid; justify-items: center; gap: 10px; margin: 0; }
+#shorts-blocker-overlay .sb-unlock div { display: flex; gap: 10px; }
+#shorts-blocker-overlay .sb-unlock button,
+#shorts-blocker-overlay .sb-unlock input {
+  box-sizing: border-box;
+  height: 44px;
+  margin: 0;
+  padding: 0 18px;
+  border: 1px solid #6b727d;
+  border-radius: 8px;
+  background: transparent;
+  color: #f4f1ea;
+  font: 16px system-ui, sans-serif;
+}
+#shorts-blocker-overlay .sb-unlock > button { border-color: transparent; text-decoration: underline; cursor: pointer; }
+#shorts-blocker-overlay .sb-unlock div button { border-color: #ffc24b; background: #ffc24b; color: #14171c; font-weight: 600; cursor: pointer; }
+#shorts-blocker-overlay .sb-unlock input { width: 150px; letter-spacing: .2em; text-align: center; -webkit-text-security: disc; }
+#shorts-blocker-overlay .sb-unlock p { min-height: 24px; margin: 0; color: #ffc24b; font-size: 16px; }
+#shorts-blocker-overlay .sb-unlock :focus-visible { outline: 3px solid #ffc24b; outline-offset: 3px; }
 #shorts-blocker-overlay .sb-leave:hover { background: #252a32; }
 #shorts-blocker-overlay .sb-leave:focus-visible { outline: 3px solid #ffc24b; outline-offset: 3px; }
+
+#shorts-blocker-overlay.sb-video .sb-text { max-width: 100%; font-size: clamp(18px, 7cqi, 32px); }
+#shorts-blocker-overlay.sb-video .sb-time { font-size: clamp(36px, 16cqi, 68px); line-height: 1.1; }
+#shorts-blocker-overlay.sb-video .sb-total { font-size: 16px; }

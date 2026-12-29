@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Shorts Blocker",
-  "version": "0.2.0",
+  "name": "Enough Shorts: Limit and Break Timer",
+  "short_name": "Enough Shorts",
+  "version": "0.7.1",
   "description": "Blocks YouTube Shorts for a while after you watch too many.",
   "minimum_chrome_version": "111",
   "permissions": ["storage", "alarms"],
@@ -12,7 +13,7 @@
     "128": "icons/icon-128.png"
   },
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "Shorts Blocker settings" },
+  "action": { "default_title": "Enough Shorts settings" },
   "options_ui": { "page": "options.html", "open_in_tab": true },
   "content_scripts": [
     {

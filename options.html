@@ -3,44 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shorts Blocker settings</title>
-  <style>
-    :root { color-scheme: light dark; }
-    body { max-width: 30rem; margin: 3rem auto; padding: 0 1rem; font: 16px/1.5 system-ui, sans-serif; }
-    h1 { font-size: 1.5rem; margin-bottom: .25rem; }
-    fieldset { border: 0; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1.25rem; }
-    label { display: grid; gap: .35rem; font-weight: 600; }
-    label.check { display: flex; align-items: center; gap: .6rem; }
-    input[type=number], textarea { font: inherit; padding: .5rem; box-sizing: border-box; }
-    input[type=number] { width: 7rem; }
-    textarea { width: 100%; min-height: 5rem; resize: vertical; }
-    button { font: inherit; padding: .6rem 1.4rem; justify-self: start; }
-    #status { font-variant-numeric: tabular-nums; font-weight: 600; }
-    dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; margin: 0; }
-    dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
-  </style>
+  <title>Enough Shorts settings</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <h1>Shorts Blocker</h1>
-  <p id="status"></p>
-  <dl>
-    <dt>Watched in the active period</dt><dd id="active-period"></dd>
-    <dt>Watched in the last 7 days</dt><dd id="last-7-days"></dd>
-    <dt>Watched in the last 30 days</dt><dd id="last-30-days"></dd>
-  </dl>
   <form id="form">
-    <fieldset id="fields">
-      <label class="check"><input type="checkbox" id="enabled"> Block YouTube Shorts</label>
-      <label>Shorts allowed before a block
-        <input type="number" id="limit" min="1" max="1000" required></label>
-      <label>Block length in minutes
-        <input type="number" id="minutes" min="1" max="1440" required></label>
-      <label>Block screen text
-        <textarea id="text" maxlength="300"></textarea></label>
-      <button>Save</button>
-    </fieldset>
+    <main>
+      <header>
+        <img src="icons/icon.svg" alt="">
+        <h1>Enough Shorts</h1>
+        <button type="button" class="icon-button" id="open-pin-dialog" aria-label="Change PIN" title="Change PIN" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7 20 3M16 7l3 3"/>
+          </svg>
+        </button>
+        <label class="switch">
+          <span id="enabled-label" aria-hidden="true">On</span>
+          <input type="checkbox" role="switch" id="enabled" aria-label="Block YouTube Shorts">
+        </label>
+      </header>
+
+      <section class="status" aria-label="Status">
+        <p class="headline"><b id="status-number"></b> <span id="status-label"></span></p>
+        <div class="progress" aria-hidden="true"><div id="progress-fill"></div></div>
+        <p id="status-note"></p>
+        <p class="totals">
+          <span>Last 7 days <b id="last-7-days"></b></span>
+          <span>Last 30 days <b id="last-30-days"></b></span>
+        </p>
+      </section>
+
+      <fieldset id="fields">
+        <div class="setting">
+          <label class="setting-label" for="limit">Shorts before a block</label>
+          <div class="controls">
+            <div class="stepper">
+              <button type="button" data-step-down="limit" aria-label="One Short fewer">−</button>
+              <input type="number" id="limit" min="1" max="1000" required>
+              <button type="button" data-step-up="limit" aria-label="One Short more">+</button>
+            </div>
+            <div class="presets" role="group" aria-label="Common limits">
+              <button type="button" data-preset="limit" value="5">5</button>
+              <button type="button" data-preset="limit" value="10">10</button>
+              <button type="button" data-preset="limit" value="20">20</button>
+              <button type="button" data-preset="limit" value="30">30</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting">
+          <label class="setting-label" for="minutes">Block length in minutes</label>
+          <div class="controls">
+            <div class="stepper">
+              <button type="button" data-step-down="minutes" aria-label="One minute less">−</button>
+              <input type="number" id="minutes" min="1" max="1440" required>
+              <button type="button" data-step-up="minutes" aria-label="One minute more">+</button>
+            </div>
+            <div class="presets" role="group" aria-label="Common block lengths">
+              <button type="button" data-preset="minutes" value="5">5</button>
+              <button type="button" data-preset="minutes" value="15">15</button>
+              <button type="button" data-preset="minutes" value="30">30</button>
+              <button type="button" data-preset="minutes" value="60">60</button>
+            </div>
+          </div>
+          <p class="hint">A break from Shorts this long also resets the counter.</p>
+        </div>
+
+        <div class="setting">
+          <div class="setting-label">
+            <label for="text">Block screen text</label>
+            <span id="text-length"></span>
+          </div>
+          <textarea id="text" maxlength="300"></textarea>
+          <p class="caption">Preview</p>
+          <div class="preview">
+            <p id="preview-text"></p>
+            <p id="preview-time"></p>
+          </div>
+        </div>
+
+        <div class="setting" role="radiogroup" aria-labelledby="area-title">
+          <p class="setting-label" id="area-title">Block area</p>
+          <div class="choices">
+            <label><input type="radio" name="area" value="video"><span><b>Video only</b>Covers just the Short. The rest of YouTube stays usable.</span></label>
+            <label><input type="radio" name="area" value="page"><span><b>Full page</b>Covers the whole page.</span></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <section class="setting" id="pin-section" aria-labelledby="pin-title" hidden>
+        <h2 class="setting-label" id="pin-title">Unlock PIN</h2>
+        <p class="hint">Optional. Once set, ending a block early or changing settings during a block needs this PIN.</p>
+        <div class="controls">
+          <label>New PIN, 4 to 8 digits
+            <input type="text" class="pin" id="first-pin" form="setup-form" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{4,8}" title="4 to 8 digits" required></label>
+          <button class="action" form="setup-form" id="set-pin">Set PIN</button>
+        </div>
+        <p class="pin-message" id="setup-message" role="alert"></p>
+      </section>
+    </main>
+
+    <footer id="save-bar">
+      <div>
+        <p id="message" role="status"></p>
+        <input type="text" class="pin masked" id="block-pin" aria-label="PIN" placeholder="PIN" inputmode="numeric" autocomplete="off" maxlength="8" hidden>
+        <button type="button" class="action" id="discard">Discard</button>
+        <button class="action primary" id="save">Save</button>
+      </div>
+    </footer>
   </form>
-  <p id="message" role="status"></p>
+  <form id="setup-form"></form>
+
+  <dialog id="pin-dialog" aria-labelledby="pin-dialog-title">
+    <form id="pin-form">
+      <h2 id="pin-dialog-title">Change PIN</h2>
+      <label>Current PIN
+        <input type="text" class="pin masked" id="current-pin" inputmode="numeric" autocomplete="off" maxlength="8" required autofocus></label>
+      <label>New PIN, 4 to 8 digits
+        <input type="text" class="pin" id="new-pin" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{4,8}" title="4 to 8 digits" required></label>
+      <p class="pin-message" id="pin-message" role="alert"></p>
+      <div class="dialog-buttons">
+        <button type="button" class="action" id="remove-pin">Remove PIN</button>
+        <button type="button" class="action" id="cancel-pin">Cancel</button>
+        <button class="action primary" id="change-pin">Change PIN</button>
+      </div>
+    </form>
+  </dialog>
   <script src="logic.js"></script>
   <script src="options.js"></script>
 </body>

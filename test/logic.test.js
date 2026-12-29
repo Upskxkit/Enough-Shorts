@@ -31,15 +31,15 @@ test('activity during a block does not extend it', () => {
 test('counter resets exactly when the block ends', () => {
   const state = ShortsLogic.blockIfLimitReached(watchShorts(['a', 'b', 'c']), settings, 'd', NOON);
   assert.equal(ShortsLogic.isBlocked(state, NOON + 5 * MINUTE_MS - 1), true);
-  assert.deepEqual(ShortsLogic.getCurrentState(state, NOON + 5 * MINUTE_MS).seen, []);
+  assert.deepEqual(ShortsLogic.getCurrentState(state, settings, NOON + 5 * MINUTE_MS).seen, []);
 });
 
 test('midnight resets the counter but not a running block', () => {
   const late = new Date(2026, 0, 10, 23, 58).getTime();
   const state = watchShorts(['a', 'b', 'c'], late);
-  assert.deepEqual(ShortsLogic.getCurrentState(state, late + 3 * MINUTE_MS).seen, []);
+  assert.deepEqual(ShortsLogic.getCurrentState(state, settings, late + 3 * MINUTE_MS).seen, []);
   const blocked = ShortsLogic.blockIfLimitReached(state, settings, 'd', late);
-  assert.equal(ShortsLogic.isBlocked(ShortsLogic.getCurrentState(blocked, late + 3 * MINUTE_MS), late + 3 * MINUTE_MS), true);
+  assert.equal(ShortsLogic.isBlocked(ShortsLogic.getCurrentState(blocked, settings, late + 3 * MINUTE_MS), late + 3 * MINUTE_MS), true);
 });
 
 test('disabled means no counting and no blocking', () => {
@@ -90,9 +90,46 @@ test('badge shows Shorts left, then time left, and nothing when disabled', () =>
   assert.equal(ShortsLogic.getBadgeText(state, { ...settings, enabled: false }, NOON), '');
 });
 
-test('badge refreshes each minute of a block, otherwise at midnight', () => {
+test('badge refreshes each minute of a block, otherwise at the next reset', () => {
   const state = { ...watchShorts(['a']), blockedUntil: NOON + 5 * MINUTE_MS };
-  assert.equal(ShortsLogic.getNextBadgeChange(state, NOON), NOON + MINUTE_MS);
-  assert.equal(ShortsLogic.getNextBadgeChange(state, NOON + 4.5 * MINUTE_MS), state.blockedUntil);
-  assert.equal(ShortsLogic.getNextBadgeChange(watchShorts(['a']), NOON), new Date(2026, 0, 11).getTime());
+  assert.equal(ShortsLogic.getNextBadgeChange(state, settings, NOON), NOON + MINUTE_MS);
+  assert.equal(ShortsLogic.getNextBadgeChange(state, settings, NOON + 4.5 * MINUTE_MS), state.blockedUntil);
+  assert.equal(ShortsLogic.getNextBadgeChange(ShortsLogic.createFreshState(NOON), settings, NOON), new Date(2026, 0, 11).getTime());
+  assert.equal(ShortsLogic.getNextBadgeChange(watchShorts(['a']), settings, NOON), NOON + 5 * MINUTE_MS);
+});
+
+test('saving needs the PIN only while a block is enforced', () => {
+  const blocked = ShortsLogic.blockIfLimitReached(watchShorts(['a', 'b', 'c']), settings, 'd', NOON);
+  assert.equal(ShortsLogic.needsPinToSave(blocked, settings, NOON), true);
+  assert.equal(ShortsLogic.needsPinToSave(blocked, { ...settings, enabled: false }, NOON), false);
+  assert.equal(ShortsLogic.needsPinToSave(blocked, settings, NOON + 5 * MINUTE_MS), false);
+  assert.equal(ShortsLogic.needsPinToSave(watchShorts(['a']), settings, NOON), false);
+});
+
+test('a PIN is 4 to 8 digits', () => {
+  for (const pin of ['1234', '00000000']) assert.equal(ShortsLogic.isValidPin(pin), true);
+  for (const pin of ['', '123', '123456789', '12a4', ' 1234', undefined]) assert.equal(ShortsLogic.isValidPin(pin), false);
+});
+
+test('block area is video unless page is chosen', () => {
+  assert.equal(ShortsLogic.cleanSettings({ area: 'page' }).area, 'page');
+  for (const area of ['video', 'other', undefined]) assert.equal(ShortsLogic.cleanSettings({ area }).area, 'video');
+});
+
+test('a break as long as the block length resets the counter', () => {
+  const state = watchShorts(['a', 'b']);
+  assert.equal(ShortsLogic.getCurrentState(state, settings, NOON + 5 * MINUTE_MS - 1).seen.length, 2);
+  assert.equal(ShortsLogic.getCurrentState(state, settings, NOON + 5 * MINUTE_MS).seen.length, 0);
+});
+
+test('any Short on screen restarts the break, also a repeated one', () => {
+  const repeated = ShortsLogic.countShort(watchShorts(['a', 'b']), settings, 'a', NOON + 4 * MINUTE_MS);
+  assert.equal(ShortsLogic.getCurrentState(repeated, settings, NOON + 8 * MINUTE_MS).seen.length, 2);
+  const opened = ShortsLogic.blockIfLimitReached(watchShorts(['a']), settings, 'b', NOON + 4 * MINUTE_MS);
+  assert.equal(ShortsLogic.getCurrentState(opened, settings, NOON + 8 * MINUTE_MS).seen.length, 1);
+});
+
+test('counts saved before this version are kept', () => {
+  const { lastActiveAt, ...oldState } = watchShorts(['a', 'b']);
+  assert.equal(ShortsLogic.getCurrentState(oldState, settings, NOON + 60 * MINUTE_MS).seen.length, 2);
 });

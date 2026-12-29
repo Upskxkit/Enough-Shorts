@@ -1,17 +1,37 @@
-importScripts('logic.js');
+importScripts('logic.js', 'pin.js');
 
 // All state changes go through this queue, so two tabs can't overwrite each other.
 let queue = Promise.resolve();
 
 async function handleMessage(message) {
   const now = Date.now();
-  const stored = await chrome.storage.local.get(['state', 'settings', 'history']);
+  const stored = await chrome.storage.local.get(['state', 'settings', 'history', 'pin']);
   const settings = ShortsLogic.cleanSettings(stored.settings);
-  const state = ShortsLogic.getCurrentState(stored.state, now);
+  const state = ShortsLogic.getCurrentState(stored.state, settings, now);
 
   if (message.type === 'saveSettings') {
-    if (ShortsLogic.isBlocked(state, now)) return { ok: false };
-    await chrome.storage.local.set({ settings: ShortsLogic.cleanSettings(message.settings) });
+    const newSettings = ShortsLogic.cleanSettings(message.settings);
+    const needsPin = stored.pin && ShortsLogic.needsPinToSave(state, settings, now);
+    if (needsPin && !(await isPinCorrect(message.pin, stored.pin))) return { ok: false, reason: 'wrongPin' };
+    await chrome.storage.local.set({ settings: newSettings });
+    return { ok: true };
+  }
+  if (message.type === 'endBlock') {
+    if (!stored.pin || !(await isPinCorrect(message.pin, stored.pin))) return { ok: false, reason: 'wrongPin' };
+    if (ShortsLogic.isBlocked(state, now)) {
+      await chrome.storage.local.set({ state: ShortsLogic.createFreshState(now) });
+    }
+    return { ok: true };
+  }
+  if (message.type === 'savePin') {
+    if (stored.pin && !(await isPinCorrect(message.currentPin, stored.pin))) return { ok: false, reason: 'wrongPin' };
+    if (!ShortsLogic.isValidPin(message.newPin)) return { ok: false, reason: 'invalidPin' };
+    await chrome.storage.local.set({ pin: await createPinRecord(message.newPin) });
+    return { ok: true };
+  }
+  if (message.type === 'removePin') {
+    if (stored.pin && !(await isPinCorrect(message.currentPin, stored.pin))) return { ok: false, reason: 'wrongPin' };
+    await chrome.storage.local.remove('pin');
     return { ok: true };
   }
   if (message.type === 'shortOpened' || message.type === 'shortWatched') {
@@ -31,11 +51,11 @@ async function updateBadge() {
   const now = Date.now();
   const stored = await chrome.storage.local.get(['state', 'settings']);
   const settings = ShortsLogic.cleanSettings(stored.settings);
-  const state = ShortsLogic.getCurrentState(stored.state, now);
+  const state = ShortsLogic.getCurrentState(stored.state, settings, now);
   await chrome.action.setBadgeBackgroundColor({ color: '#ffc24b' });
   await chrome.action.setBadgeTextColor({ color: '#14171c' });
   await chrome.action.setBadgeText({ text: ShortsLogic.getBadgeText(state, settings, now) });
-  await chrome.alarms.create('update-badge', { when: ShortsLogic.getNextBadgeChange(state, now) });
+  await chrome.alarms.create('update-badge', { when: ShortsLogic.getNextBadgeChange(state, settings, now) });
 }
 
 function queueBadgeUpdate() {
